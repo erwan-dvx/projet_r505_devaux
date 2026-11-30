@@ -15,8 +15,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity 
-@Table(name = "fixture")
-public class Fixture {  
+@Table(name = "game")
+public class Game {  
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,11 +29,11 @@ public class Fixture {
     private Integer scoreOutside;
     private boolean sheetValidated;
 
-    @OneToMany(mappedBy = "fixture", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Participation> participations = new ArrayList<>();
 
-    protected Fixture() {}
+    protected Game() {}
 
     public Long getId() {
         return this.id;

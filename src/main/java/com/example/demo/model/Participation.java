@@ -8,6 +8,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
@@ -29,15 +30,16 @@ public class Participation {
     private int numberJersey;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private Fixture fixture;
+    @JoinColumn(name = "game_id")
+    private Game game;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     private Player player;
 
     protected Participation() {}
 
-    public Participation(Fixture fixture, Player player, Position namePosition) {
-        this.fixture = fixture;
+    public Participation(Game game, Player player, Position namePosition) {
+        this.game = game;
         this.player = player;
         this.namePosition = namePosition;
         this.numberJersey = namePosition.getJerseyNumber();
@@ -59,8 +61,8 @@ public class Participation {
         return this.namePosition;
     }
 
-    public Fixture getFixture() {
-        return this.fixture;
+    public Game getGame() {
+        return this.game;
     }
 
     public Player getPlayer() {
@@ -79,8 +81,8 @@ public class Participation {
         this.numberJersey = numberJersey;
     }
 
-    public void setFixture(Fixture fixture) {
-        this.fixture = fixture;
+    public void setGame(Game game) {
+        this.game = game;
     }
 
     public void setPlayer(Player player) {

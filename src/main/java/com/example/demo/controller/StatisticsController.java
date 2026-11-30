@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.dto.FixtureStatistics;
+import com.example.demo.dto.GameStatistics;
 import com.example.demo.dto.PlayerStatistics;
 import com.example.demo.service.StatisticsService;
 
@@ -24,8 +24,8 @@ public class StatisticsController {
         return statisticsService.getPlayerStatistics(playerId);
     }
 
-    @GetMapping("/fixtures")
-    public FixtureStatistics getFixtureStatistics() {
-        return statisticsService.getFixtureStatistics();
+    @GetMapping("/games")
+    public GameStatistics getGameStatistics() {
+        return statisticsService.getGameStatistics();
     }
 }

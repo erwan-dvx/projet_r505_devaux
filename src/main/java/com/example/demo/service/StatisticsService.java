@@ -10,13 +10,13 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.demo.dto.FixtureStatistics;
+import com.example.demo.dto.GameStatistics;
 import com.example.demo.dto.PlayerStatistics;
 import com.example.demo.exception.PlayerNotFoundException;
-import com.example.demo.model.Fixture;
+import com.example.demo.model.Game;
 import com.example.demo.model.Participation;
 import com.example.demo.model.Player;
-import com.example.demo.repository.FixtureRepository;
+import com.example.demo.repository.GameRepository;
 import com.example.demo.repository.ParticipationRepository;
 import com.example.demo.repository.PlayerRepository;
 
@@ -26,32 +26,33 @@ public class StatisticsService {
 
     private final PlayerRepository playerRepository;
     private final ParticipationRepository participationRepository;
-    private final FixtureRepository fixtureRepository;
+    private final GameRepository gameRepository;
 
     public StatisticsService(
-            PlayerRepository playerRepository,
-            ParticipationRepository participationRepository,
-            FixtureRepository fixtureRepository) {
+        PlayerRepository playerRepository,
+        ParticipationRepository participationRepository,
+        GameRepository gameRepository) {
+
         this.playerRepository = playerRepository;
         this.participationRepository = participationRepository;
-        this.fixtureRepository = fixtureRepository;
+        this.gameRepository = gameRepository;
     }
 
     public PlayerStatistics getPlayerStatistics(Long playerId) {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new PlayerNotFoundException(playerId));
-        List<Fixture> completedFixtures = getCompletedFixtures();
-        Set<Long> completedFixtureIds = completedFixtures.stream()
-                .map(Fixture::getId)
-                .collect(Collectors.toSet());
+        List<Game> completedGames = getCompletedGames();
+        Set<Long> completedGameIds = completedGames.stream()
+            .map(Game::getId)
+            .collect(Collectors.toSet());
         List<Participation> participations = participationRepository.findByPlayerId(playerId).stream()
-                .filter(participation -> completedFixtureIds.contains(participation.getFixture().getId()))
-                .toList();
+            .filter(participation -> completedGameIds.contains(participation.getGame().getId()))
+            .toList();
 
         int starters = (int) participations.stream()
-                .filter(participation -> participation.getNumberJersey() >= 1
-                        && participation.getNumberJersey() <= 15)
-                .count();
+            .filter(participation -> participation.getNumberJersey() >= 1
+                && participation.getNumberJersey() <= 15)
+            .count();
         int substitutes = (int) participations.stream()
                 .filter(participation -> participation.getNumberJersey() >= 16
                         && participation.getNumberJersey() <= 23)
@@ -79,7 +80,7 @@ public class StatisticsService {
                 .orElse("Non défini");
 
         long wins = participations.stream()
-                .filter(participation -> hasWon(participation.getFixture()))
+                .filter(participation -> hasWon(participation.getGame()))
                 .count();
         double winPercentage = participations.isEmpty()
                 ? 0
@@ -92,18 +93,18 @@ public class StatisticsService {
                 substitutes,
                 averageRatings,
                 winPercentage,
-                getConsecutiveSelections(playerId, completedFixtures),
+                getConsecutiveSelections(playerId, completedGames),
                 participations.size());
     }
 
-    public FixtureStatistics getFixtureStatistics() {
-        List<Fixture> completedFixtures = getCompletedFixtures();
-        int won = (int) completedFixtures.stream().filter(this::hasWon).count();
-        int lost = (int) completedFixtures.stream().filter(this::hasLost).count();
-        int draw = completedFixtures.size() - won - lost;
-        int total = completedFixtures.size();
+    public GameStatistics getGameStatistics() {
+        List<Game> completedGames = getCompletedGames();
+        int won = (int) completedGames.stream().filter(this::hasWon).count();
+        int lost = (int) completedGames.stream().filter(this::hasLost).count();
+        int draw = completedGames.size() - won - lost;
+        int total = completedGames.size();
 
-        return new FixtureStatistics(
+        return new GameStatistics(
                 total,
                 won,
                 draw,
@@ -113,24 +114,24 @@ public class StatisticsService {
                 percentage(lost, total));
     }
 
-    private List<Fixture> getCompletedFixtures() {
+    private List<Game> getCompletedGames() {
         LocalDateTime now = LocalDateTime.now();
-        return fixtureRepository.findAll().stream()
-                .filter(fixture -> fixture.getDate() != null
-                        && !fixture.getDate().isAfter(now)
-                        && fixture.getScoreHome() != null
-                        && fixture.getScoreOutside() != null)
-                .sorted(Comparator.comparing(Fixture::getDate).reversed())
+        return gameRepository.findAll().stream()
+                .filter(game -> game.getDate() != null
+                    && !game.getDate().isAfter(now)
+                    && game.getScoreHome() != null
+                    && game.getScoreOutside() != null)
+                .sorted(Comparator.comparing(Game::getDate).reversed())
                 .toList();
     }
 
-    private int getConsecutiveSelections(Long playerId, List<Fixture> completedFixtures) {
-        Set<Long> selectedFixtureIds = participationRepository.findByPlayerId(playerId).stream()
-                .map(participation -> participation.getFixture().getId())
-                .collect(Collectors.toSet());
+    private int getConsecutiveSelections(Long playerId, List<Game> completedGames) {
+        Set<Long> selectedGameIds = participationRepository.findByPlayerId(playerId).stream()
+            .map(participation -> participation.getGame().getId())
+            .collect(Collectors.toSet());
         int consecutive = 0;
-        for (Fixture fixture : completedFixtures) {
-            if (!selectedFixtureIds.contains(fixture.getId())) {
+        for (Game game : completedGames) {
+            if (!selectedGameIds.contains(game.getId())) {
                 break;
             }
             consecutive++;
@@ -138,16 +139,16 @@ public class StatisticsService {
         return consecutive;
     }
 
-    private boolean hasWon(Fixture fixture) {
-        return fixture.getAtHome()
-                ? fixture.getScoreHome() > fixture.getScoreOutside()
-                : fixture.getScoreOutside() > fixture.getScoreHome();
+    private boolean hasWon(Game game) {
+        return game.getAtHome()
+            ? game.getScoreHome() > game.getScoreOutside()
+            : game.getScoreOutside() > game.getScoreHome();
     }
 
-    private boolean hasLost(Fixture fixture) {
-        return fixture.getAtHome()
-                ? fixture.getScoreHome() < fixture.getScoreOutside()
-                : fixture.getScoreOutside() < fixture.getScoreHome();
+    private boolean hasLost(Game game) {
+        return game.getAtHome()
+            ? game.getScoreHome() < game.getScoreOutside()
+            : game.getScoreOutside() < game.getScoreHome();
     }
 
     private double percentage(int value, int total) {

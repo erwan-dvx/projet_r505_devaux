@@ -77,6 +77,6 @@ public class PlayerService {
 
     private void invalidateSheets(Long playerId) {
         participationRepository.findByPlayerId(playerId).forEach(participation ->
-                participation.getFixture().setSheetValidated(false));
+                participation.getGame().setSheetValidated(false));
     }
 }

@@ -26,8 +26,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
-    @ExceptionHandler(FixtureNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleNotFound(FixtureNotFoundException ex) {
+    @ExceptionHandler(GameNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(GameNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 

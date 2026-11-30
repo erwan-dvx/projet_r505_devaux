@@ -16,48 +16,48 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.model.Fixture;
-import com.example.demo.service.FixtureService;
+import com.example.demo.model.Game;
+import com.example.demo.service.GameService;
 
 @RestController 
-@RequestMapping("/fixtures")
-public class FixtureController {
-    private final FixtureService fixtureService;
+@RequestMapping("/games")
+public class GameController {
+    private final GameService gameService;
 
-    public FixtureController(FixtureService fixtureService) {
-        this.fixtureService = fixtureService;
+    public GameController(GameService gameService) {
+        this.gameService = gameService;
     }
 
     @GetMapping
-    public List<Fixture> getAllFixtures() {
-        return fixtureService.findAll();
+    public List<Game> getAllGames() {
+        return gameService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Fixture getFixtureBydId(@PathVariable Long id) {
-        return fixtureService.findById(id);
+    public Game getGameById(@PathVariable Long id) {
+        return gameService.findById(id);
     }
 
     @PostMapping 
-    public ResponseEntity<Fixture> createFixture(@RequestBody Fixture fixture) {
-        Fixture saved = fixtureService.create(fixture);
-        URI location = URI.create("/fixtures/" + saved.getId());
+    public ResponseEntity<Game> createGame(@RequestBody Game game) {
+        Game saved = gameService.create(game);
+        URI location = URI.create("/games/" + saved.getId());
         return ResponseEntity.created(location).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Fixture updateFixture(@PathVariable Long id, @RequestBody Fixture updated) {
-        return fixtureService.update(id, updated);
+    public Game updateGame(@PathVariable Long id, @RequestBody Game updated) {
+        return gameService.update(id, updated);
     }
 
     @PatchMapping("/{id}/sheet/validate")
-    public Fixture validateSheet(@PathVariable Long id) {
-        return fixtureService.validateSheet(id);
+    public Game validateSheet(@PathVariable Long id) {
+        return gameService.validateSheet(id);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteFixture(@PathVariable Long id) {
-        fixtureService.delete(id);
+    public void deleteGame(@PathVariable Long id) {
+        gameService.delete(id);
     }
 }

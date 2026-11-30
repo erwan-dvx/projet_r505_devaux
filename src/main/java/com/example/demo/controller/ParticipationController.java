@@ -35,21 +35,21 @@ public class ParticipationController {
         return participationService.findById(id);
     }
 
-    @GetMapping("/fixtures/{fixtureId}")
-    public List<Participation> getParticipationsByFixture(@PathVariable Long fixtureId) {
-        return participationService.findByFixtureId(fixtureId);
+    @GetMapping("/games/{gameId}")
+    public List<Participation> getParticipationsByGame(@PathVariable Long gameId) {
+        return participationService.findByGameId(gameId);
     }
 
     @PostMapping
     public ResponseEntity<Participation> createParticipation(@RequestBody ParticipationRequest request) {
-        if (request == null || request.fixtureId() == null || request.namePosition() == null) {
+        if (request == null || request.gameId() == null || request.namePosition() == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "fixtureId and namePosition are required");
+                    "gameId and namePosition are required");
         }
 
         Participation saved = participationService.create(
-                request.fixtureId(),
+                request.gameId(),
                 request.namePosition(),
                 request.playerId());
         URI location = URI.create("/participation/" + saved.getId());
@@ -88,6 +88,6 @@ public class ParticipationController {
     public record NoteRequest(Integer note) {
     }
 
-    public record ParticipationRequest(Long fixtureId, Position namePosition, Long playerId) {
+    public record ParticipationRequest(Long gameId, Position namePosition, Long playerId) {
     }
 }
