@@ -43,7 +43,13 @@ public class CommentService {
         return comment;
     }
 
-    public Comment create(Long playerId, Comment comment) {
+    @Transactional(readOnly = true)
+    public boolean isAuthor(Long playerId, Long commentId, String username) {
+        return username.equals(findById(playerId, commentId).getAuthor());
+    }
+
+    public Comment create(Long playerId, Comment comment, String author) {
+        comment.setAuthor(author);
         comment.setPlayer(getPlayer(playerId));
         comment.setDate(LocalDateTime.now());
         return commentRepository.save(comment);

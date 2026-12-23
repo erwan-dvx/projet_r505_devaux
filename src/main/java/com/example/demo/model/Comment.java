@@ -23,6 +23,9 @@ public class Comment {
     private String content; 
     private LocalDateTime date;
 
+    // Nom de l'utilisateur connecté à la création (null pour les commentaires plus anciens)
+    private String author;
+
     // LAZY pour ne pas charger tous les commentaires d'un coup
     // optional = false pour qu'un commentaire est forcément un Player
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -45,6 +48,10 @@ public class Comment {
         return this.date;
     }
 
+    public String getAuthor() {
+        return this.author;
+    }
+
     public Player getPlayer() {
         return this.player;
     }
@@ -55,6 +62,10 @@ public class Comment {
 
     public void setDate(LocalDateTime date) {
         this.date = date;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
     }
 
     public void setPlayer(Player player) {

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,6 +41,7 @@ public class PlayerController {
     }
     
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @PostMapping
     public ResponseEntity<Player> createPlayer(@RequestBody Player player) {
         Player saved = playerService.create(player);
@@ -47,11 +49,13 @@ public class PlayerController {
         return ResponseEntity.created(location).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @PutMapping("/{id}")
     public Player updatePlayer(@PathVariable Long id, @RequestBody Player updated) {
         return playerService.update(id, updated);
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePlayer(@PathVariable Long id) {

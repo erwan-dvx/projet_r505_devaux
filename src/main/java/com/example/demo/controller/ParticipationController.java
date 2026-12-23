@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -40,6 +41,7 @@ public class ParticipationController {
         return participationService.findByGameId(gameId);
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @PostMapping
     public ResponseEntity<Participation> createParticipation(@RequestBody ParticipationRequest request) {
         if (request == null || request.gameId() == null || request.namePosition() == null) {
@@ -56,6 +58,7 @@ public class ParticipationController {
         return ResponseEntity.created(location).body(saved);
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @PatchMapping("/{id}/player")
     public Participation assignPlayer(
             @PathVariable Long id,
@@ -66,12 +69,14 @@ public class ParticipationController {
         return participationService.assignPlayer(id, request.playerId());
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @DeleteMapping("/{id}/player")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removePlayer(@PathVariable Long id) {
         participationService.removePlayer(id);
     }
 
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     @PatchMapping("/{id}/note")
     public Participation updateNote(
             @PathVariable Long id,
